@@ -1,0 +1,8 @@
+2025-11-27T17:14:06.978945Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-11-27T17:14:07.254912Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-11-27T17:32:21.983882Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-11-27T17:32:22.111177Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-11-27T17:32:22.226348Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-11-27T19:13:34.642778Z  WARN daemon_server:listen_socket{pid_path=AbsoluteSystemPath("C:\\Users\\s\\AppData\\Local\\Temp\\turbod\\d752caf4752f01d6\\turbod.pid") sock_path=AbsoluteSystemPath("C:\\Users\\s\\AppData\\Local\\Temp\\turbod\\d752caf4752f01d6\\turbod.sock") running=true}: pidlock: stale pid file at "C:\\Users\\s\\AppData\\Local\\Temp\\turbod\\d752caf4752f01d6\\turbod.pid"    
+2025-11-27T19:13:34.836844Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-11-27T19:13:35.132421Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running

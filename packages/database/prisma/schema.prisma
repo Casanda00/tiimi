@@ -1,0 +1,413 @@
+// This is your Prisma schema file
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  TEACHER
+  BUSINESS
+  ORGANIZATION
+}
+
+enum TransactionType {
+  SELL
+  BORROW
+  FREE
+}
+
+enum ProductCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  POOR
+}
+
+enum ProductStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  BORROWED
+  INACTIVE
+}
+
+enum ContentType {
+  VIDEO
+  IMAGE
+  TEXT
+}
+
+enum TransactionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  OFFER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      UserRole
+
+  // Profile
+  firstName String?
+  lastName  String?
+  username  String   @unique
+  bio       String?
+  avatarUrl String?
+
+  // Verification
+  isVerified         Boolean  @default(false)
+  verificationToken  String?
+  verificationMethod String?
+  studentId          String?
+  institution        String?
+
+  // Location
+  city       String?
+  postalCode String?
+
+  // Stats
+  rating       Float @default(0)
+  totalReviews Int   @default(0)
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  lastLogin DateTime?
+  deletedAt DateTime?
+
+  // Relations
+  products             Product[]
+  posts                Post[]
+  transactions         Transaction[]         @relation("TransactionBuyer")
+  sellerTransactions   Transaction[]         @relation("TransactionSeller")
+  sentMessages         Message[]
+  comments             Comment[]
+  likes                Like[]
+  followers            Follow[]              @relation("Following")
+  following            Follow[]              @relation("Follower")
+  reviews              Review[]              @relation("Reviewer")
+  receivedReviews      Review[]              @relation("ReviewedUser")
+  savedProducts        SavedProduct[]
+  notifications        Notification[]
+  conversationsAs1     Conversation[]        @relation("Participant1")
+  conversationsAs2     Conversation[]        @relation("Participant2")
+
+  @@index([email])
+  @@index([username])
+  @@index([role])
+}
+
+model Product {
+  id          String            @id @default(uuid())
+  sellerId    String
+  seller      User              @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Basic Info
+  title          String
+  description    String?
+  category       String
+  subCategory    String?
+
+  // Transaction Details
+  transactionType    TransactionType
+  price              Float?
+  borrowDurationDays Int?
+
+  // Product Details
+  condition String?
+  brand     String?
+
+  // Location
+  location   String?
+  city       String?
+  postalCode String?
+
+  // Status
+  status ProductStatus @default(AVAILABLE)
+
+  // Stats
+  views Int @default(0)
+  saves Int @default(0)
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  images        ProductImage[]
+  transactions  Transaction[]
+  savedBy       SavedProduct[]
+  conversations Conversation[]
+
+  @@index([sellerId])
+  @@index([category])
+  @@index([status])
+  @@index([transactionType])
+  @@index([createdAt(sort: Desc)])
+}
+
+model ProductImage {
+  id           String   @id @default(uuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url          String
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([productId])
+}
+
+model Post {
+  id     String      @id @default(uuid())
+  userId String
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Content
+  contentType      ContentType
+  mediaUrl         String?
+  thumbnailUrl     String?
+  caption          String?
+
+  // Processing
+  processingStatus String?  @default("PENDING")
+  durationSeconds  Int?
+
+  // Engagement
+  likesCount    Int @default(0)
+  commentsCount Int @default(0)
+  sharesCount   Int @default(0)
+  viewsCount    Int @default(0)
+
+  // Visibility
+  isPublic Boolean @default(true)
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  comments Comment[]
+  likes    Like[]
+
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+  @@index([contentType])
+}
+
+model Transaction {
+  id       String @id @default(uuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  sellerId  String
+  seller    User    @relation("TransactionSeller", fields: [sellerId], references: [id])
+  buyerId   String
+  buyer     User    @relation("TransactionBuyer", fields: [buyerId], references: [id])
+
+  // Transaction Details
+  type   TransactionType
+  amount Float?
+
+  // Borrow specific
+  borrowStartDate  DateTime?
+  borrowEndDate    DateTime?
+  borrowReturnDate DateTime?
+
+  // Status
+  status TransactionStatus @default(PENDING)
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  reviews Review[]
+
+  @@index([productId])
+  @@index([sellerId])
+  @@index([buyerId])
+  @@index([status])
+}
+
+model Conversation {
+  id             String   @id @default(uuid())
+  participant1Id String
+  participant1   User     @relation("Participant1", fields: [participant1Id], references: [id])
+  participant2Id String
+  participant2   User     @relation("Participant2", fields: [participant2Id], references: [id])
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id])
+  lastMessageAt  DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  // Relations
+  messages Message[]
+
+  @@unique([participant1Id, participant2Id, productId])
+  @@index([participant1Id])
+  @@index([participant2Id])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+
+  // Content
+  content     String
+  messageType MessageType @default(TEXT)
+
+  // Offer specific
+  offerAmount Decimal?
+  offerStatus String?
+
+  // Status
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt(sort: Desc)])
+}
+
+model Comment {
+  id              String   @id @default(uuid())
+  postId          String
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  parentCommentId String?
+  parentComment   Comment? @relation("CommentReplies", fields: [parentCommentId], references: [id])
+
+  // Content
+  content String
+
+  // Stats
+  likesCount Int @default(0)
+
+  // Timestamps
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  // Relations
+  replies Comment[] @relation("CommentReplies")
+  likes   Like[]
+
+  @@index([postId])
+  @@index([userId])
+  @@index([parentCommentId])
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@unique([userId, commentId])
+  @@index([userId])
+  @@index([postId])
+  @@index([commentId])
+}
+
+model Follow {
+  id          String   @id @default(uuid())
+  followerId  String
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+
+model Review {
+  id             String      @id @default(uuid())
+  transactionId  String
+  transaction    Transaction @relation(fields: [transactionId], references: [id])
+  reviewerId     String
+  reviewer       User        @relation("Reviewer", fields: [reviewerId], references: [id])
+  reviewedUserId String
+  reviewedUser   User        @relation("ReviewedUser", fields: [reviewedUserId], references: [id])
+
+  // Review
+  rating  Int
+  comment String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([transactionId, reviewerId])
+  @@index([transactionId])
+  @@index([reviewedUserId])
+}
+
+model SavedProduct {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+model Notification {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Notification Details
+  type    String
+  title   String
+  message String?
+
+  // References
+  referenceId   String?
+  referenceType String?
+
+  // Status
+  isRead Boolean   @default(false)
+  readAt DateTime?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}

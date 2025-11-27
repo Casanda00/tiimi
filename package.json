@@ -1,0 +1,42 @@
+{
+  "name": "tiimi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Student circular economy marketplace and social platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@tiimi/api",
+    "dev:web": "turbo run dev --filter=@tiimi/web",
+    "build": "turbo run build",
+    "build:api": "turbo run build --filter=@tiimi/api",
+    "build:web": "turbo run build --filter=@tiimi/web",
+    "test": "turbo run test",
+    "test:api": "turbo run test --filter=@tiimi/api",
+    "test:web": "turbo run test --filter=@tiimi/web",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "type-check": "turbo run type-check",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "db:push": "turbo run db:push --filter=@tiimi/database",
+    "db:studio": "turbo run db:studio --filter=@tiimi/database",
+    "db:generate": "turbo run db:generate --filter=@tiimi/database",
+    "db:migrate": "turbo run db:migrate --filter=@tiimi/database",
+    "db:seed": "turbo run db:seed --filter=@tiimi/database",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "setup": "npm install && npm run db:generate"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "prettier": "^3.1.1",
+    "turbo": "^1.11.3",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
