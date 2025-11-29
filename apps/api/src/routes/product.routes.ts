@@ -21,14 +21,4 @@ router.delete('/:id', authenticate, productController.deleteProduct);
 
 export default router;
 
-// PUT /api/products/:id
-router.put('/:id', authenticate, (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
 
-// DELETE /api/products/:id
-router.delete('/:id', authenticate, (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
-
-export default router;

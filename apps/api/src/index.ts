@@ -36,21 +36,6 @@ export { socketService };
 // Middleware
 app.use(helmet()); // Security headers
 app.use(cors({
-  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
-  credentials: true,
-}));
-app.use(morgan('combined', { stream: { write: (message) => logger.info(message.trim()) } }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-// Rate limiting
-app.use(rateLimiter);
-
-// Health check
-app.get('/health', (req, res) => {
-// Middleware
-app.use(helmet()); // Security headers
-app.use(cors({
   origin: env.FRONTEND_URL || 'http://localhost:3000',
   credentials: true,
 }));

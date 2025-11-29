@@ -11,6 +11,7 @@
     "dev": "turbo run dev",
     "dev:api": "turbo run dev --filter=@tiimi/api",
     "dev:web": "turbo run dev --filter=@tiimi/web",
+    "android": "cd apps/mobile && npm run android",
     "build": "turbo run build",
     "build:api": "turbo run build --filter=@tiimi/api",
     "build:web": "turbo run build --filter=@tiimi/web",

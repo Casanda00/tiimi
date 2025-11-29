@@ -27,14 +27,4 @@ router.delete('/:id', authenticate, postController.deletePost);
 
 export default router;
 
-// DELETE /api/posts/:id
-router.delete('/:id', authenticate, (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
 
-// POST /api/posts/:id/like
-router.post('/:id/like', authenticate, (req, res) => {
-  res.status(501).json({ message: 'Not implemented yet' });
-});
-
-export default router;

@@ -76,8 +76,18 @@ npm run dev:web    # Web on http://localhost:3000
 
 Open your browser:
 - 🌐 Frontend: http://localhost:3000
-- 🔌 API: http://localhost:3001
+- �️ Admin Dashboard: http://localhost:3000/admin (Login as Admin)
+- �🔌 API: http://localhost:3001
 - 🎨 Prisma Studio: `npm run db:studio`
+
+### 7. Start Mobile App
+```powershell
+# Start Expo for Android
+npm run android
+```
+- Press `a` to open in Android Emulator
+- Ensure you have Android Studio installed and an emulator running
+
 
 ## 🎯 First Steps
 
@@ -227,6 +237,11 @@ Teacher:
 Business:
   Email: business@example.fi
   Password: password123
+
+Admin:
+  Email: admin@tiimi.fi
+  Password: password123
+
 ```
 
 ### API Endpoints
